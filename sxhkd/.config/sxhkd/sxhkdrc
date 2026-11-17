@@ -81,8 +81,8 @@ super + c
         -no-sort
 
 # cd in new terminal window
-# super + f
-#   $HOME/.dotfiles/scripts/rofi/navigation.sh cd
+alt + shift + @space
+  $HOME/.dotfiles/scripts/rofi/navigation.sh cd
 
 # open file in default program
 alt + @space

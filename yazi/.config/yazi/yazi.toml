@@ -25,12 +25,12 @@ play = [
   { run = 'mediainfo %s1; echo "Press enter to exit"; read _', block = true, desc = "Show media info", for = "unix" },
 ]
 pdf = [
-  { run = "libreoffice %s", block = true, desc = "Open (libreoffice)", for = "unix" },
-  { run = "xournalpp %s", block = true, desc = "Open (xournalpp)", for = "unix" },
-  { run = "zathura %s1", block = true, desc = "Open (zathura)", for = "unix" },
+  { run = "zathura %s", orphan = true, desc = "Open (zathura)", for = "unix" },
+  { run = "libreoffice %s", orphan = true, desc = "Open (libreoffice)", for = "unix" },
+  { run = "xournalpp %s", orphan = true, desc = "Open (xournalpp)", for = "unix" },
 ]
 office = [
-  { run = "libreoffice %s", block = true, desc = "Open (libreoffice)", for = "unix" },
+  { run = "libreoffice %s", orphan = true, desc = "Open (libreoffice)", for = "unix" },
 ]
 
 [open]

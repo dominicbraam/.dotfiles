@@ -87,6 +87,7 @@ export SQLITE_HISTORY="$XDG_CACHE_HOME"/sqlite_history
 export GOPATH="$XDG_CACHE_HOME"/go
 export GTK2_RC_FILES="$XDG_CONFIG_HOME"/gtk-2.0/gtkrc
 export OLLAMA_MODELS="$XDG_DATA_HOME/ollama/models"
+export HYPRMONCFG_MONITORS_CONF="$HOME/.cache/hypr/monitors/monitors.lua"
 # compinit -d "$XDG_CACHE_HOME"/zsh/zcompdump-"$ZSH_VERSION" # replaced by zsh-autocomplete plugin
 
 # Java + non-reparenting WM issue. Java AWT thinks the WM is “weird” and never maps the window unless you set that hint.

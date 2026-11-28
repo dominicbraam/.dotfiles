@@ -11,7 +11,7 @@ edit = [
   { run = "nvim %s", desc = "Edit (nvim)", block = true, for = "unix" },
 ]
 open = [
-  { run = "$HOME/.dotfiles/scripts/yazi/hide_open_unhide xdg-open %s1", block = true, desc = "Open (default)", for = "unix" },
+  { run = "xdg-open %s1", block = true, desc = "Open (default)", for = "unix" },
 ]
 reveal = [
   { run = "xdg-open %d1", desc = "Reveal", for = "linux" },
@@ -21,16 +21,16 @@ extract = [
   { run = "ya pub extract --list %s", desc = "Extract here", for = "unix" },
 ]
 play = [
-  { run = "$HOME/.dotfiles/scripts/yazi/hide_open_unhide mpv %s", block = true, desc = "Play", for = "unix" },
+  { run = "mpv %s", block = true, desc = "Play", for = "unix" },
   { run = 'mediainfo %s1; echo "Press enter to exit"; read _', block = true, desc = "Show media info", for = "unix" },
 ]
 pdf = [
-  { run = "$HOME/.dotfiles/scripts/yazi/hide_open_unhide libreoffice %s", block = true, desc = "Open (libreoffice)", for = "unix" },
-  { run = "$HOME/.dotfiles/scripts/yazi/hide_open_unhide xournalpp %s", block = true, desc = "Open (xournalpp)", for = "unix" },
-  { run = "$HOME/.dotfiles/scripts/yazi/hide_open_unhide zathura %s1", block = true, desc = "Open (zathura)", for = "unix" },
+  { run = "libreoffice %s", block = true, desc = "Open (libreoffice)", for = "unix" },
+  { run = "xournalpp %s", block = true, desc = "Open (xournalpp)", for = "unix" },
+  { run = "zathura %s1", block = true, desc = "Open (zathura)", for = "unix" },
 ]
 office = [
-  { run = "$HOME/.dotfiles/scripts/yazi/hide_open_unhide libreoffice %s", block = true, desc = "Open (libreoffice)", for = "unix" },
+  { run = "libreoffice %s", block = true, desc = "Open (libreoffice)", for = "unix" },
 ]
 
 [open]

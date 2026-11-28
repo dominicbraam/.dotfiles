@@ -610,6 +610,11 @@ hl.window_rule({
 	match = { class = "Nsxiv" },
 	fullscreen = true,
 })
+hl.window_rule({
+	name = "Image Viewer",
+	match = { class = "imv" },
+	fullscreen = true,
+})
 
 pcall(require, "/home/dominic/.config/hypr/openwhispr-binds.lua")
 

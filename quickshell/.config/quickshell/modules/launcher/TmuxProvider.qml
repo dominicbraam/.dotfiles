@@ -31,18 +31,27 @@ Item {
 
             directoryProcess.running = true
 
-        } else if (operationName === "tn") {
+        } else if (
+            operationName === "tn" ||
+            operationName === "tnNested"
+        ) {
             const requestedRoot = rootPath && rootPath.trim().length > 0
                 ? rootPath.trim()
                 : Quickshell.env("HOME")
 
-            searchRoot = requestedRoot
+            const depth = operationName === "tnNested" ? 2 : 1
+
+            searchRoot = requestedRoot.replace(/\/+$/, "")
 
             newDirectoryProcess.command = [
                 "fd",
-				"--hidden",
-                "--max-depth=1",
+                "--hidden",
+                `--min-depth=${depth}`,
+                `--max-depth=${depth}`,
                 "--type", "directory",
+                "--exclude", ".git",
+                "--exclude", "node_modules",
+                "--exclude", ".cache",
                 "",
                 requestedRoot
             ]
@@ -54,9 +63,23 @@ Item {
         }
     }
 
-    function sessionNameForDirectory(path) {
+    function relativePath(path) {
+        const normalizedRoot = searchRoot.replace(/\/+$/, "")
         const normalizedPath = path.replace(/\/+$/, "")
-        const basename = normalizedPath.split("/").pop()
+
+        if (normalizedPath.startsWith(normalizedRoot + "/"))
+            return normalizedPath.substring(normalizedRoot.length + 1)
+
+        return normalizedPath.replace(/^\.\/+/, "")
+    }
+
+    function sessionNameForDirectory(path, operationName) {
+        const relative = relativePath(path)
+
+        if (operationName === "tnNested")
+            return relative.replace(/[\/.]/g, "_")
+
+        const basename = relative.split("/").pop()
 
         return basename.replace(/\./g, "_")
     }
@@ -75,22 +98,47 @@ Item {
 
     function filterNewDirectories() {
         const q = query.trim().toLowerCase()
+        const nested = operation === "tnNested"
 
         filteredResults = newSessionDirectories
             .filter(path => {
-                const sessionName = sessionNameForDirectory(path)
+                const relative = relativePath(path)
+                const parts = relative.split("/").filter(part => part.length > 0)
+                const name = parts[parts.length - 1]
+                const tag = nested && parts.length > 1
+                    ? parts[parts.length - 2]
+                    : ""
 
-                return path.toLowerCase().includes(q) ||
+                const sessionName = sessionNameForDirectory(
+                    path,
+                    operation
+                )
+
+                return relative.toLowerCase().includes(q) ||
+                       name.toLowerCase().includes(q) ||
+                       tag.toLowerCase().includes(q) ||
                        sessionName.toLowerCase().includes(q)
             })
             .map(path => {
-                const sessionName = sessionNameForDirectory(path)
+                const relative = relativePath(path)
+                const parts = relative.split("/").filter(part => part.length > 0)
+
+                const name = parts[parts.length - 1]
+                const tag = nested && parts.length > 1
+                    ? parts[parts.length - 2]
+                    : ""
+
+                const sessionName = sessionNameForDirectory(
+                    path,
+                    operation
+                )
 
                 return {
-                    name: sessionName,
+                    name: name,
+                    tag: tag,
                     path: path,
                     sessionName: sessionName,
-                    operation: "tn"
+                    operation: operation
                 }
             })
     }
@@ -118,7 +166,10 @@ Item {
                 item.path
             ])
 
-        } else if (item.operation === "tn") {
+        } else if (
+            item.operation === "tn" ||
+            item.operation === "tnNested"
+        ) {
             createOrAttachSession(item.path, item.sessionName)
 
         } else if (item.operation === "ta") {

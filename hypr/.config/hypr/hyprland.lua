@@ -454,7 +454,7 @@ hl.bind(
 )
 hl.bind(
 	mainMod .. " + T",
-	hl.dsp.exec_cmd("qs ipc call center toggleTmuxNew $HOME/Projects")
+	hl.dsp.exec_cmd("qs ipc call center toggleTmuxNewNested $HOME/Projects")
 )
 hl.bind(
 	mainMod .. " + SHIFT + T",
@@ -627,7 +627,6 @@ hl.window_rule({
 	fullscreen = true,
 })
 
--- Added by hyprmoncfg: its generated monitor rules load last, so nothing before this can override the applied layout.
 do
 	local path = "/home/dominic/.cache/hypr/monitors/monitors.lua"
 	local file = io.open(path, "r")
@@ -637,3 +636,13 @@ do
 	end
 end
 pcall(require, "/home/dominic/.config/hypr/openwhispr-binds.lua")
+
+-- Added by hyprmoncfg: its generated monitor rules load last, so nothing before this can override the applied layout.
+do
+	local path = "/home/dominic/.cache/hypr/monitors/monitors.lua"
+	local file = io.open(path, "r")
+	if file then
+		file:close()
+		dofile(path)
+	end
+end

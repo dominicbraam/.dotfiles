@@ -10,7 +10,7 @@ import "../launcher"
 Item {
     id: root
 
-	visible: !(Hyprland.activeToplevel?.wayland?.fullscreen ?? false)
+    visible: !(Hyprland.activeToplevel?.wayland?.fullscreen ?? false)
 
     property bool launcherOpen: false
     property string searchText: ""
@@ -20,7 +20,6 @@ Item {
     property bool showResultIcons: true
     property string tmuxRootPath: Quickshell.env("HOME")
 
-    // Results are derived directly from the active provider.
     property var displayedResults: {
         if (launcherMode === "ssh") {
             return sshProvider.filteredHosts.map(host => ({
@@ -31,7 +30,7 @@ Item {
             }))
         }
 
-        if (["cd", "tn", "ta"].includes(launcherMode)) {
+        if (["cd", "tn", "tnNested", "ta"].includes(launcherMode)) {
             return tmuxProvider.filteredResults.map(item => ({
                 name: item.name,
                 item: item,
@@ -58,7 +57,9 @@ Item {
     function updateResults() {
         if (launcherMode === "ssh") {
             sshProvider.filter(searchText)
-        } else if (["cd", "tn", "ta"].includes(launcherMode)) {
+        } else if (
+            ["cd", "tn", "tnNested", "ta"].includes(launcherMode)
+        ) {
             tmuxProvider.search(
                 launcherMode,
                 searchText,
@@ -82,10 +83,15 @@ Item {
 
         searchText = ""
 
-        if (mode === "tn" && rootPath && rootPath.trim().length > 0)
+        if (
+            (mode === "tn" || mode === "tnNested") &&
+            rootPath &&
+            rootPath.trim().length > 0
+        ) {
             tmuxRootPath = rootPath.trim()
-        else if (mode === "tn")
+        } else if (mode === "tn" || mode === "tnNested") {
             tmuxRootPath = Quickshell.env("HOME")
+        }
 
         updateResults()
 
@@ -150,8 +156,14 @@ Item {
             root.toggleMode("cd")
         }
 
+        // Default: one directory level, no tag.
         function toggleTmuxNew(rootPath: string): void {
             root.toggleMode("tn", rootPath)
+        }
+
+        // Special: exactly two directory levels, with parent tags.
+        function toggleTmuxNewNested(rootPath: string): void {
+            root.toggleMode("tnNested", rootPath)
         }
 
         function toggleTmuxAttach(): void {
@@ -255,7 +267,8 @@ Item {
                             return "󰣀"
                         if (root.launcherMode === "cd")
                             return "󰉋"
-                        if (root.launcherMode === "tn")
+                        if (root.launcherMode === "tn" ||
+                            root.launcherMode === "tnNested")
                             return "󰘳"
                         if (root.launcherMode === "ta")
                             return "󰘳"
@@ -334,6 +347,8 @@ Item {
                                 return "Search directories..."
                             if (root.launcherMode === "tn")
                                 return "New tmux session..."
+                            if (root.launcherMode === "tnNested")
+                                return "New nested tmux session..."
                             if (root.launcherMode === "ta")
                                 return "Attach tmux session..."
 
@@ -354,89 +369,137 @@ Item {
                 visible: root.displayedResults.length > 0
             }
 
-			ListView {
-				id: appList
+            ListView {
+                id: appList
 
-				width: parent.width
-				height: root.displayedResults.length > 0
-					? Math.min(root.displayedResults.length * 44, 220)
-					: 0
+                width: parent.width
+                height: root.displayedResults.length > 0
+                    ? Math.min(root.displayedResults.length * 44, 220)
+                    : 0
 
-				visible: root.displayedResults.length > 0
-				clip: true
-				model: root.displayedResults
-				spacing: 4
+                visible: root.displayedResults.length > 0
+                clip: true
+                model: root.displayedResults
+                spacing: 4
 
-				delegate: Rectangle {
-					id: resultRow
+                delegate: Rectangle {
+                    id: resultRow
 
-					required property string name
-					required property int index
+                    required property string name
+                    required property int index
 
-					width: appList.width
-					height: 44
+                    property string resultTag: {
+                        if (root.launcherMode !== "tnNested")
+                            return ""
 
-					radius: Theme.Theme.componentRadius
+                        const result = root.displayedResults[index]
 
-					color: appList.currentIndex === index
-						? Theme.Theme.accent
-						: "transparent"
+                        if (!result || !result.item || !result.item.tag)
+                            return ""
 
-					Image {
-						id: resultIcon
+                        return String(result.item.tag)
+                    }
 
-						visible: root.showResultIcons
-						width: visible ? 24 : 0
-						height: 24
+                    width: appList.width
+                    height: 44
 
-						x: 12
-						anchors.verticalCenter: parent.verticalCenter
+                    radius: Theme.Theme.componentRadius
 
-						source: visible
-							? Quickshell.iconPath(root.displayedResults[resultRow.index].icon)
-							: ""
+                    color: appList.currentIndex === index
+                        ? Theme.Theme.accent
+                        : "transparent"
 
-						fillMode: Image.PreserveAspectFit
-						z: 2
-					}
+                    Image {
+                        id: resultIcon
 
-					Text {
-						id: resultLabel
+                        visible: root.showResultIcons
+                        width: visible ? 24 : 0
+                        height: 24
 
-						x: root.showResultIcons ? 48 : 12
-						width: resultRow.width - x - 12
-						height: resultRow.height
+                        x: 12
+                        anchors.verticalCenter: parent.verticalCenter
 
-						text: resultRow.name
+                        source: visible
+                            ? Quickshell.iconPath(root.displayedResults[resultRow.index].icon)
+                            : ""
 
-						color: appList.currentIndex === resultRow.index
-							? Theme.Theme.background
-							: Theme.Theme.textPrimary
+                        fillMode: Image.PreserveAspectFit
+                        z: 2
+                    }
 
-						font.family: Theme.Theme.fontFamily
-						font.pixelSize: 16
-						font.bold: true
+                    Text {
+                        id: resultLabel
 
-						verticalAlignment: Text.AlignVCenter
-						horizontalAlignment: Text.AlignLeft
+                        x: root.showResultIcons ? 48 : 12
+                        width: resultRow.width - x -
+                            (resultTagBadge.visible
+                                ? resultTagBadge.width + 20
+                                : 12)
+                        height: resultRow.height
 
-						elide: Text.ElideRight
-						opacity: 1
-						visible: true
-						z: 2
-					}
+                        text: resultRow.name
 
-					MouseArea {
-						anchors.fill: parent
-						z: 1
+                        color: appList.currentIndex === resultRow.index
+                            ? Theme.Theme.background
+                            : Theme.Theme.textPrimary
 
-						onClicked: {
-							appList.currentIndex = resultRow.index
-							root.launchSelected()
-						}
-					}
-				}
-			}
+                        font.family: Theme.Theme.fontFamily
+                        font.pixelSize: 16
+                        font.bold: true
+
+                        verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignLeft
+
+                        elide: Text.ElideRight
+                        opacity: 1
+                        visible: true
+                        z: 2
+                    }
+
+                    // Parent directory tag, nested tmux mode only.
+                    Rectangle {
+                        id: resultTagBadge
+
+                        visible: resultRow.resultTag.length > 0
+
+                        width: visible ? tagLabel.implicitWidth + 14 : 0
+                        height: 24
+
+                        anchors {
+                            right: parent.right
+                            rightMargin: 12
+                            verticalCenter: parent.verticalCenter
+                        }
+
+                        radius: Theme.Theme.capsuleRadius
+                        color: Theme.Theme.surfaceAlt
+                        z: 2
+
+                        Text {
+                            id: tagLabel
+
+                            anchors.centerIn: parent
+
+                            text: resultRow.resultTag
+
+                            color: Theme.Theme.textSecondary
+                            font.family: Theme.Theme.fontFamily
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        z: 1
+
+                        onClicked: {
+                            appList.currentIndex = resultRow.index
+                            root.launchSelected()
+                        }
+                    }
+                }
+            }
         }
     }
 

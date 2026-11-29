@@ -70,37 +70,41 @@ ShellRoot {
         }
     }
 
-    // Center Capsule
-    Variants {
-        model: Quickshell.screens
+	// Center Capsule / Launcher
+	Variants {
+		model: Quickshell.screens
 
-        PanelWindow {
-            required property var modelData
+		PanelWindow {
+			required property var modelData
 
-            screen: modelData
+			screen: modelData
 
-            anchors {
-                top: true
-            }
+			anchors {
+				top: true
+			}
 
-            margins {
-                top: 12
-            }
+			margins {
+				top: 12
+			}
 
-            implicitWidth: center.implicitWidth
-            implicitHeight: center.implicitHeight
+			implicitWidth: center.implicitWidth
+			implicitHeight: center.implicitHeight
 
-            color: "transparent"
+			color: "transparent"
 
-            exclusionMode: ExclusionMode.Ignore
+			exclusionMode: ExclusionMode.Ignore
 
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+			WlrLayershell.keyboardFocus: center.launcherOpen
+				? WlrKeyboardFocus.Exclusive
+				: WlrKeyboardFocus.None
 
-            Center {
-                id: center
-            }
-        }
-    }
+			Center {
+				id: center
+			}
+
+			WlrLayershell.layer: WlrLayer.Top
+		}
+	}
 
     // Volume OSD
     Variants {
@@ -114,8 +118,8 @@ ShellRoot {
 				left: true
 			}
 
-			width: 1
-			height: 1
+			implicitWidth: 1
+			implicitHeight: 1
 
 			exclusionMode: ExclusionMode.Ignore
 
@@ -156,6 +160,8 @@ ShellRoot {
             AudioStatus {
                 id: audioStatus
             }
+
+			WlrLayershell.layer: WlrLayer.Bottom
         }
     }
 }

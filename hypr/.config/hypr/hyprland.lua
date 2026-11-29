@@ -446,7 +446,7 @@ hl.bind("ALT + W", hl.dsp.exec_cmd("kitty --class WallPicker -e awtwall"))
 -- ROFI MAGIC
 hl.bind(
 	mainMod .. " + SPACE",
-	hl.dsp.exec_cmd("rofi -modes 'drun' -show drun")
+	hl.dsp.exec_cmd("qs ipc call center toggleLauncher")
 )
 hl.bind(
 	mainMod .. " + SHIFT + SPACE",

@@ -616,14 +616,5 @@ hl.window_rule({
 	fullscreen = true,
 })
 
-pcall(require, "/home/dominic/.config/hypr/openwhispr-binds.lua")
-
 -- Added by hyprmoncfg: its generated monitor rules load last, so nothing before this can override the applied layout.
-do
-	local path = "/home/dominic/.cache/hypr/monitors/monitors.lua"
-	local file = io.open(path, "r")
-	if file then
-		file:close()
-		dofile(path)
-	end
-end
+do local path = "/home/dominic/.cache/hypr/monitors/monitors.lua"; local file = io.open(path, "r"); if file then file:close(); dofile(path) end end

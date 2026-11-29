@@ -12,47 +12,77 @@ Item {
     property bool launcherOpen: false
     property string searchText: ""
     property string launcherEmoji: "🚀"
-	property bool showResultIcons: true
 
-    // Which provider the shared launcher currently uses.
     property string launcherMode: "apps"
+    property bool showResultIcons: true
+    property string tmuxRootPath: Quickshell.env("HOME")
 
-    // Unified results used by the same ListView.
-    property var displayedResults: []
-
-    implicitWidth: launcherOpen ? 520 : content.implicitWidth + Theme.Theme.componentPadding * 2
-    implicitHeight: launcherOpen ? launcherColumn.implicitHeight + 28 : 28
-
-    function updateResults() {
+    // Results are derived directly from the active provider.
+    property var displayedResults: {
         if (launcherMode === "ssh") {
-            sshProvider.filter(searchText)
-
-            displayedResults = sshProvider.filteredHosts.map(host => ({
+            return sshProvider.filteredHosts.map(host => ({
                 name: host,
                 icon: "network-server",
                 host: host,
                 mode: "ssh"
             }))
-        } else {
-            appProvider.filter(searchText)
+        }
 
-            displayedResults = appProvider.filteredApps.map(app => ({
-                name: app.name,
-                icon: app.icon,
-                entry: app,
-                mode: "apps"
+        if (["cd", "tn", "ta"].includes(launcherMode)) {
+            return tmuxProvider.filteredResults.map(item => ({
+                name: item.name,
+                item: item,
+                mode: launcherMode
             }))
         }
 
-        appList.currentIndex = displayedResults.length > 0 ? 0 : -1
+        return appProvider.filteredApps.map(app => ({
+            name: app.name,
+            icon: app.icon,
+            entry: app,
+            mode: "apps"
+        }))
     }
 
-    function openLauncher(mode) {
+    implicitWidth: launcherOpen
+        ? 520
+        : content.implicitWidth + Theme.Theme.componentPadding * 2
+
+    implicitHeight: launcherOpen
+        ? launcherColumn.implicitHeight + 28
+        : 28
+
+    function updateResults() {
+        if (launcherMode === "ssh") {
+            sshProvider.filter(searchText)
+        } else if (["cd", "tn", "ta"].includes(launcherMode)) {
+            tmuxProvider.search(
+                launcherMode,
+                searchText,
+                tmuxRootPath
+            )
+        } else {
+            appProvider.filter(searchText)
+        }
+
+        Qt.callLater(() => {
+            appList.currentIndex = displayedResults.length > 0 ? 0 : -1
+        })
+    }
+
+    function openLauncher(mode, rootPath) {
         launcherMode = mode
-		showResultIcons = mode === "apps"
+        showResultIcons = mode === "apps"
         launcherOpen = true
+
         Theme.LauncherState.overlayActive = true
+
         searchText = ""
+
+        if (mode === "tn" && rootPath && rootPath.trim().length > 0)
+            tmuxRootPath = rootPath.trim()
+        else if (mode === "tn")
+            tmuxRootPath = Quickshell.env("HOME")
 
         updateResults()
 
@@ -63,21 +93,13 @@ Item {
         launcherOpen = false
         Theme.LauncherState.overlayActive = false
         searchText = ""
-        displayedResults = []
     }
 
-    function toggleApps() {
-        if (launcherOpen && launcherMode === "apps")
+    function toggleMode(mode, rootPath) {
+        if (launcherOpen && launcherMode === mode)
             closeLauncher()
         else
-            openLauncher("apps")
-    }
-
-    function toggleSSH() {
-        if (launcherOpen && launcherMode === "ssh")
-            closeLauncher()
-        else
-            openLauncher("ssh")
+            openLauncher(mode, rootPath)
     }
 
     function launchSelected() {
@@ -89,10 +111,13 @@ Item {
 
         closeLauncher()
 
-        if (selected.mode === "ssh")
+        if (selected.mode === "ssh") {
             sshProvider.connectToHost(selected.host)
-        else
+        } else if (selected.mode === "apps") {
             appProvider.launch(selected.entry)
+        } else {
+            tmuxProvider.execute(selected.item)
+        }
     }
 
     AppProvider {
@@ -103,21 +128,41 @@ Item {
         id: sshProvider
     }
 
+    TmuxProvider {
+        id: tmuxProvider
+    }
+
     IpcHandler {
         target: "center"
 
         function toggleApps(): void {
-            root.toggleApps()
+            root.toggleMode("apps")
         }
 
         function toggleSSH(): void {
-            root.toggleSSH()
+            root.toggleMode("ssh")
+        }
+
+        function toggleCD(): void {
+            root.toggleMode("cd")
+        }
+
+        function toggleTmuxNew(rootPath: string): void {
+            root.toggleMode("tn", rootPath)
+        }
+
+        function toggleTmuxAttach(): void {
+            root.toggleMode("ta")
         }
     }
 
     Rectangle {
         anchors.fill: parent
-        radius: launcherOpen ? Theme.Theme.componentRadius : Theme.Theme.capsuleRadius
+
+        radius: launcherOpen
+            ? Theme.Theme.componentRadius
+            : Theme.Theme.capsuleRadius
+
         color: Theme.Theme.surface
         border.width: 1
         border.color: Theme.Theme.border
@@ -180,7 +225,7 @@ Item {
             }
         }
 
-        // Shared launcher UI
+        // Shared launcher
         Column {
             id: launcherColumn
 
@@ -202,7 +247,19 @@ Item {
                 spacing: 12
 
                 Text {
-                    text: root.launcherMode === "ssh" ? "󰣀" : root.launcherEmoji
+                    text: {
+                        if (root.launcherMode === "ssh")
+                            return "󰣀"
+                        if (root.launcherMode === "cd")
+                            return "󰉋"
+                        if (root.launcherMode === "tn")
+                            return "󰘳"
+                        if (root.launcherMode === "ta")
+                            return "󰘳"
+
+                        return root.launcherEmoji
+                    }
+
                     font.pixelSize: 24
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -239,16 +296,25 @@ Item {
                         } else if (event.key === Qt.Key_Down) {
                             if (appList.currentIndex < root.displayedResults.length - 1) {
                                 appList.currentIndex++
-                                appList.positionViewAtIndex(appList.currentIndex, ListView.Contain)
+                                appList.positionViewAtIndex(
+                                    appList.currentIndex,
+                                    ListView.Contain
+                                )
                             }
                             event.accepted = true
                         } else if (event.key === Qt.Key_Up) {
                             if (appList.currentIndex > 0) {
                                 appList.currentIndex--
-                                appList.positionViewAtIndex(appList.currentIndex, ListView.Contain)
+                                appList.positionViewAtIndex(
+                                    appList.currentIndex,
+                                    ListView.Contain
+                                )
                             }
                             event.accepted = true
-                        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        } else if (
+                            event.key === Qt.Key_Return ||
+                            event.key === Qt.Key_Enter
+                        ) {
                             root.launchSelected()
                             event.accepted = true
                         }
@@ -258,9 +324,18 @@ Item {
                         anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
 
-                        text: root.launcherMode === "ssh"
-                            ? "Search SSH hosts..."
-                            : "Search applications..."
+                        text: {
+                            if (root.launcherMode === "ssh")
+                                return "Search SSH hosts..."
+                            if (root.launcherMode === "cd")
+                                return "Search directories..."
+                            if (root.launcherMode === "tn")
+                                return "New tmux session..."
+                            if (root.launcherMode === "ta")
+                                return "Attach tmux session..."
+
+                            return "Search applications..."
+                        }
 
                         color: Theme.Theme.textSubtle
                         font: searchInput.font
@@ -269,7 +344,6 @@ Item {
                 }
             }
 
-            // Separator only when results exist
             Rectangle {
                 width: parent.width
                 height: 1
@@ -277,81 +351,89 @@ Item {
                 visible: root.displayedResults.length > 0
             }
 
-            // Results list
-            ListView {
-                id: appList
+			ListView {
+				id: appList
 
-                width: parent.width
+				width: parent.width
+				height: root.displayedResults.length > 0
+					? Math.min(root.displayedResults.length * 44, 220)
+					: 0
 
-                height: root.displayedResults.length > 0
-                    ? Math.min(root.displayedResults.length * 44, 220)
-                    : 0
+				visible: root.displayedResults.length > 0
+				clip: true
+				model: root.displayedResults
+				spacing: 4
 
-                visible: root.displayedResults.length > 0
+				delegate: Rectangle {
+					id: resultRow
 
-                clip: true
-                model: root.displayedResults
-                spacing: 4
+					required property string name
+					required property int index
 
-                delegate: Rectangle {
-                    required property var modelData
-                    required property int index
+					width: appList.width
+					height: 44
 
-                    width: appList.width
-                    height: 44
+					radius: Theme.Theme.componentRadius
 
-                    radius: Theme.Theme.componentRadius
+					color: appList.currentIndex === index
+						? Theme.Theme.accent
+						: "transparent"
 
-                    color: appList.currentIndex === index
-                        ? Theme.Theme.accent
-                        : "transparent"
+					Image {
+						id: resultIcon
 
-                    Row {
-                        anchors {
-                            fill: parent
-                            leftMargin: 12
-                            rightMargin: 12
-                        }
+						visible: root.showResultIcons
+						width: visible ? 24 : 0
+						height: 24
 
-                        spacing: 12
+						x: 12
+						anchors.verticalCenter: parent.verticalCenter
 
-                        Image {
-							visible: root.showResultIcons
+						source: visible
+							? Quickshell.iconPath(root.displayedResults[resultRow.index].icon)
+							: ""
 
-                            source: Quickshell.iconPath(modelData.icon)
-                            width: 24
-                            height: 24
+						fillMode: Image.PreserveAspectFit
+						z: 2
+					}
 
-                            fillMode: Image.PreserveAspectFit
+					Text {
+						id: resultLabel
 
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
+						x: root.showResultIcons ? 48 : 12
+						width: resultRow.width - x - 12
+						height: resultRow.height
 
-                        Text {
-                            text: modelData.name
+						text: resultRow.name
 
-                            color: appList.currentIndex === index
-                                ? Theme.Theme.background
-                                : Theme.Theme.textPrimary
+						color: appList.currentIndex === resultRow.index
+							? Theme.Theme.background
+							: Theme.Theme.textPrimary
 
-                            font.family: Theme.Theme.fontFamily
-                            font.pixelSize: 16
-                            font.bold: true
+						font.family: Theme.Theme.fontFamily
+						font.pixelSize: 16
+						font.bold: true
 
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                    }
+						verticalAlignment: Text.AlignVCenter
+						horizontalAlignment: Text.AlignLeft
 
-                    MouseArea {
-                        anchors.fill: parent
+						elide: Text.ElideRight
+						opacity: 1
+						visible: true
+						z: 2
+					}
 
-                        onClicked: {
-                            appList.currentIndex = index
-                            root.launchSelected()
-                        }
-                    }
-                }
-            }
+					MouseArea {
+						anchors.fill: parent
+						z: 1
+
+						onClicked: {
+							appList.currentIndex = resultRow.index
+							root.launchSelected()
+						}
+					}
+				}
+			}
         }
     }
 

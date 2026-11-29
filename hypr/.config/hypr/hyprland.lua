@@ -454,13 +454,13 @@ hl.bind(
 )
 hl.bind(
 	mainMod .. " + T",
-	hl.dsp.exec_cmd("$HOME/.dotfiles/scripts/rofi/tmux.sh tn $HOME/Projects")
+	hl.dsp.exec_cmd("qs ipc call center toggleTmuxNew $HOME/Projects")
 )
 hl.bind(
 	mainMod .. " + SHIFT + T",
-	hl.dsp.exec_cmd("$HOME/.dotfiles/scripts/rofi/tmux.sh tn $HOME")
+	hl.dsp.exec_cmd("qs ipc call center toggleTmuxNew $HOME")
 )
-hl.bind("ALT + T", hl.dsp.exec_cmd("$HOME/.dotfiles/scripts/rofi/tmux.sh ta"))
+hl.bind("ALT + T", hl.dsp.exec_cmd("qs ipc call center toggleTmuxAttach"))
 hl.bind(
 	mainMod .. "+ A",
 	hl.dsp.exec_cmd("$HOME/.dotfiles/scripts/audio/sink.bash set_default")

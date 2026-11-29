@@ -17,6 +17,7 @@ local servers = {
 	"powershell_es",
 	"phpactor",
 	"pylsp",
+	"qmlls",
 	"r_language_server",
 	"ts_ls",
 	"turtle_ls",

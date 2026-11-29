@@ -455,14 +455,14 @@ hl.bind(
 	)
 )
 hl.bind(
-	mainMod .. " + P",
+	mainMod .. " + T",
 	hl.dsp.exec_cmd("$HOME/.dotfiles/scripts/rofi/tmux.sh tn $HOME/Projects")
 )
 hl.bind(
-	mainMod .. " + SHIFT + P",
+	mainMod .. " + SHIFT + T",
 	hl.dsp.exec_cmd("$HOME/.dotfiles/scripts/rofi/tmux.sh tn $HOME")
 )
-hl.bind("ALT + P", hl.dsp.exec_cmd("$HOME/.dotfiles/scripts/rofi/tmux.sh ta"))
+hl.bind("ALT + T", hl.dsp.exec_cmd("$HOME/.dotfiles/scripts/rofi/tmux.sh ta"))
 hl.bind(
 	mainMod .. "+ A",
 	hl.dsp.exec_cmd("$HOME/.dotfiles/scripts/audio/sink.bash set_default")
@@ -490,16 +490,16 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind(
 	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd("$HOME/.local/bin/changevolume up"),
+	hl.dsp.exec_cmd("qs ipc call volume up"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd("$HOME/.local/bin/changevolume down"),
+	hl.dsp.exec_cmd("qs ipc call volume down"),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("$HOME/.local/bin/changevolume mute"))
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("$HOME/.local/bin/mic toggle"))
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("qs ipc call volume mute"))
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("qs ipc call volume micMute"))
 hl.bind(
 	"XF86MonBrightnessUp",
 	hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),

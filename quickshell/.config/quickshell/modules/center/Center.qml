@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.UPower
 import "../../theme" as Theme
+import "../launcher"
 
 Item {
     id: root
@@ -11,86 +12,108 @@ Item {
     property bool launcherOpen: false
     property string searchText: ""
     property string launcherEmoji: "🚀"
-    property var apps: []
-    property var filteredApps: []
+	property bool showResultIcons: true
+
+    // Which provider the shared launcher currently uses.
+    property string launcherMode: "apps"
+
+    // Unified results used by the same ListView.
+    property var displayedResults: []
 
     implicitWidth: launcherOpen ? 520 : content.implicitWidth + Theme.Theme.componentPadding * 2
     implicitHeight: launcherOpen ? launcherColumn.implicitHeight + 28 : 28
 
-    function rebuildApps() {
-        let entries = [...DesktopEntries.applications.values]
+    function updateResults() {
+        if (launcherMode === "ssh") {
+            sshProvider.filter(searchText)
 
-        entries = entries.filter(entry =>
-            entry && entry.name && !entry.noDisplay
-        )
+            displayedResults = sshProvider.filteredHosts.map(host => ({
+                name: host,
+                icon: "network-server",
+                host: host,
+                mode: "ssh"
+            }))
+        } else {
+            appProvider.filter(searchText)
 
-        entries.sort((a, b) => a.name.localeCompare(b.name))
+            displayedResults = appProvider.filteredApps.map(app => ({
+                name: app.name,
+                icon: app.icon,
+                entry: app,
+                mode: "apps"
+            }))
+        }
 
-        apps = entries
-        filterApps()
+        appList.currentIndex = displayedResults.length > 0 ? 0 : -1
     }
 
-    function filterApps() {
-        const query = searchText.trim().toLowerCase()
-
-        filteredApps = query === ""
-            ? []
-            : apps.filter(app =>
-                app.name.toLowerCase().includes(query) ||
-                (app.genericName && app.genericName.toLowerCase().includes(query)) ||
-                (app.comment && app.comment.toLowerCase().includes(query))
-            )
-
-        appList.currentIndex = filteredApps.length > 0 ? 0 : -1
-    }
-
-    function openLauncher() {
+    function openLauncher(mode) {
+        launcherMode = mode
+		showResultIcons = mode === "apps"
         launcherOpen = true
-		Theme.LauncherState.overlayActive = true
+        Theme.LauncherState.overlayActive = true
         searchText = ""
-        filterApps()
+
+        updateResults()
+
         Qt.callLater(() => searchInput.forceActiveFocus())
     }
 
     function closeLauncher() {
         launcherOpen = false
-		Theme.LauncherState.overlayActive = false
+        Theme.LauncherState.overlayActive = false
         searchText = ""
+        displayedResults = []
     }
 
-    function toggleLauncher() {
-        if (launcherOpen)
+    function toggleApps() {
+        if (launcherOpen && launcherMode === "apps")
             closeLauncher()
         else
-            openLauncher()
+            openLauncher("apps")
+    }
+
+    function toggleSSH() {
+        if (launcherOpen && launcherMode === "ssh")
+            closeLauncher()
+        else
+            openLauncher("ssh")
     }
 
     function launchSelected() {
-        if (appList.currentIndex < 0 || appList.currentIndex >= filteredApps.length)
+        if (appList.currentIndex < 0 ||
+            appList.currentIndex >= displayedResults.length)
             return
 
-        const app = filteredApps[appList.currentIndex]
+        const selected = displayedResults[appList.currentIndex]
+
         closeLauncher()
-        app.execute()
+
+        if (selected.mode === "ssh")
+            sshProvider.connectToHost(selected.host)
+        else
+            appProvider.launch(selected.entry)
+    }
+
+    AppProvider {
+        id: appProvider
+    }
+
+    SSHProvider {
+        id: sshProvider
     }
 
     IpcHandler {
         target: "center"
 
-        function toggleLauncher(): void {
-            root.toggleLauncher()
+        function toggleApps(): void {
+            root.toggleApps()
+        }
+
+        function toggleSSH(): void {
+            root.toggleSSH()
         }
     }
-
-    Connections {
-        target: DesktopEntries
-
-        function onApplicationsChanged() {
-            root.rebuildApps()
-        }
-    }
-
-    Component.onCompleted: rebuildApps()
 
     Rectangle {
         anchors.fill: parent
@@ -157,7 +180,7 @@ Item {
             }
         }
 
-        // Launcher content
+        // Shared launcher UI
         Column {
             id: launcherColumn
 
@@ -179,7 +202,7 @@ Item {
                 spacing: 12
 
                 Text {
-                    text: root.launcherEmoji
+                    text: root.launcherMode === "ssh" ? "󰣀" : root.launcherEmoji
                     font.pixelSize: 24
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -194,7 +217,7 @@ Item {
 
                     onTextChanged: {
                         root.searchText = text
-                        root.filterApps()
+                        root.updateResults()
                     }
 
                     color: Theme.Theme.textPrimary
@@ -214,7 +237,7 @@ Item {
                             root.closeLauncher()
                             event.accepted = true
                         } else if (event.key === Qt.Key_Down) {
-                            if (appList.currentIndex < root.filteredApps.length - 1) {
+                            if (appList.currentIndex < root.displayedResults.length - 1) {
                                 appList.currentIndex++
                                 appList.positionViewAtIndex(appList.currentIndex, ListView.Contain)
                             }
@@ -234,7 +257,11 @@ Item {
                     Text {
                         anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
-                        text: "Search applications..."
+
+                        text: root.launcherMode === "ssh"
+                            ? "Search SSH hosts..."
+                            : "Search applications..."
+
                         color: Theme.Theme.textSubtle
                         font: searchInput.font
                         visible: searchInput.text.length === 0
@@ -247,7 +274,7 @@ Item {
                 width: parent.width
                 height: 1
                 color: Theme.Theme.border
-                visible: root.filteredApps.length > 0
+                visible: root.displayedResults.length > 0
             }
 
             // Results list
@@ -255,14 +282,15 @@ Item {
                 id: appList
 
                 width: parent.width
-                height: root.filteredApps.length > 0
-                    ? Math.min(root.filteredApps.length * 44, 220)
+
+                height: root.displayedResults.length > 0
+                    ? Math.min(root.displayedResults.length * 44, 220)
                     : 0
 
-                visible: root.filteredApps.length > 0
+                visible: root.displayedResults.length > 0
 
                 clip: true
-                model: root.filteredApps
+                model: root.displayedResults
                 spacing: 4
 
                 delegate: Rectangle {
@@ -287,18 +315,21 @@ Item {
 
                         spacing: 12
 
-						Image {
-							source: Quickshell.iconPath(modelData.icon)
-							width: 24
-							height: 24
+                        Image {
+							visible: root.showResultIcons
 
-							fillMode: Image.PreserveAspectFit
+                            source: Quickshell.iconPath(modelData.icon)
+                            width: 24
+                            height: 24
 
-							anchors.verticalCenter: parent.verticalCenter
-						}
+                            fillMode: Image.PreserveAspectFit
+
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
 
                         Text {
                             text: modelData.name
+
                             color: appList.currentIndex === index
                                 ? Theme.Theme.background
                                 : Theme.Theme.textPrimary

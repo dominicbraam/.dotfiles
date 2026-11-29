@@ -46,6 +46,7 @@ Item {
 
     function openLauncher() {
         launcherOpen = true
+		Theme.LauncherState.overlayActive = true
         searchText = ""
         filterApps()
         Qt.callLater(() => searchInput.forceActiveFocus())
@@ -53,6 +54,7 @@ Item {
 
     function closeLauncher() {
         launcherOpen = false
+		Theme.LauncherState.overlayActive = false
         searchText = ""
     }
 

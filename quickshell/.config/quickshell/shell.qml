@@ -6,6 +6,7 @@ import "./modules/workspaces"
 import "./modules/center"
 import "./modules/osd"
 import "./modules/status"
+import "./theme" as Theme
 
 ShellRoot {
     // Reservation
@@ -33,6 +34,39 @@ ShellRoot {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         }
     }
+
+	// Background dimmer
+	Variants {
+		model: Quickshell.screens
+
+		PanelWindow {
+			required property var modelData
+			screen: modelData
+
+			anchors {
+				top: true
+				bottom: true
+				left: true
+				right: true
+			}
+
+			// Make the window surface transparent.
+			color: "transparent"
+			surfaceFormat.opaque: false
+
+			// Only show the window while the launcher is active.
+			visible: Theme.LauncherState.overlayActive
+
+			exclusionMode: ExclusionMode.Ignore
+			WlrLayershell.layer: WlrLayer.Top
+			WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+			Rectangle {
+				anchors.fill: parent
+				color: Qt.rgba(0, 0, 0, 0.45)
+			}
+		}
+	}
 
     // Workspaces
     Variants {
@@ -102,7 +136,7 @@ ShellRoot {
 				id: center
 			}
 
-			WlrLayershell.layer: WlrLayer.Top
+			WlrLayershell.layer: WlrLayer.Overlay
 		}
 	}
 

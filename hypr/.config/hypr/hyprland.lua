@@ -158,45 +158,45 @@ hl.curve(
 hl.animation({
 	leaf = "global",
 	enabled = true,
-	speed = 10,
+	speed = 0.05,
 	bezier = "default",
 })
 hl.animation({
 	leaf = "border",
 	enabled = true,
-	speed = 5.39,
+	speed = 0.5,
 	bezier = "easeOutQuint",
 })
 hl.animation({
 	leaf = "windows",
 	enabled = true,
-	speed = 4.79,
+	speed = 0.5,
 	spring = "easy",
 })
 hl.animation({
 	leaf = "windowsIn",
 	enabled = true,
-	speed = 4.1,
+	speed = 0.05,
 	spring = "easy",
 	style = "popin 87%",
 })
 hl.animation({
 	leaf = "windowsOut",
 	enabled = true,
-	speed = 1.49,
+	speed = 0.5,
 	bezier = "linear",
 	style = "popin 87%",
 })
 hl.animation({
 	leaf = "fadeIn",
 	enabled = true,
-	speed = 1.73,
+	speed = 0.5,
 	bezier = "almostLinear",
 })
 hl.animation({
 	leaf = "fadeOut",
 	enabled = true,
-	speed = 1.46,
+	speed = 0.5,
 	bezier = "almostLinear",
 })
 hl.animation({
@@ -208,13 +208,13 @@ hl.animation({
 hl.animation({
 	leaf = "layers",
 	enabled = true,
-	speed = 3.81,
+	speed = 1,
 	bezier = "easeOutQuint",
 })
 hl.animation({
 	leaf = "layersIn",
 	enabled = true,
-	speed = 4,
+	speed = 1,
 	bezier = "easeOutQuint",
 	style = "fade",
 })
@@ -394,7 +394,6 @@ hl.bind(
 )
 hl.bind(
 	mainMod .. " + SHIFT + RETURN",
-	-- hl.dsp.exec_cmd("kitty --class=Yazi -e zsh -ilc yazi")
 	single_instance("Yazi", "kitty --class=Yazi -e zsh -ilc yazi")
 )
 hl.bind("ALT + S", hl.dsp.window.float({ action = "set" }))
@@ -441,6 +440,7 @@ hl.bind(
 		"$HOME/.dotfiles/scripts/general/take_screenshot selection"
 	)
 )
+hl.bind("ALT + W", hl.dsp.exec_cmd("kitty --class WallPicker -e awtwall"))
 
 -------------
 -- ROFI MAGIC
@@ -473,6 +473,10 @@ hl.bind(
 hl.bind(
 	mainMod .. " + M",
 	single_instance("Rmpc", "kitty --class=Rmpc -e zsh -ilc rmpc")
+)
+hl.bind(
+	mainMod .. " + SHIFT + M",
+	single_instance("Neomutt", "kitty --class=Neomutt -e zsh -ilc neomutt")
 )
 
 -- Scroll through existing workspaces with mainMod + scroll
@@ -601,6 +605,15 @@ hl.window_rule({
 	dim_around = true,
 })
 hl.window_rule({
+	name = "WallPicker",
+	match = { class = "WallPicker" },
+
+	float = true,
+	center = true,
+	size = { 1440, 900 },
+	dim_around = true,
+})
+hl.window_rule({
 	name = "Video Player",
 	match = { class = "mpv" },
 	fullscreen = true,
@@ -617,4 +630,12 @@ hl.window_rule({
 })
 
 -- Added by hyprmoncfg: its generated monitor rules load last, so nothing before this can override the applied layout.
-do local path = "/home/dominic/.cache/hypr/monitors/monitors.lua"; local file = io.open(path, "r"); if file then file:close(); dofile(path) end end
+do
+	local path = "/home/dominic/.cache/hypr/monitors/monitors.lua"
+	local file = io.open(path, "r")
+	if file then
+		file:close()
+		dofile(path)
+	end
+end
+pcall(require, "/home/dominic/.config/hypr/openwhispr-binds.lua")

@@ -40,6 +40,7 @@ Item {
 
             newDirectoryProcess.command = [
                 "fd",
+				"--hidden",
                 "--max-depth=1",
                 "--type", "directory",
                 "",

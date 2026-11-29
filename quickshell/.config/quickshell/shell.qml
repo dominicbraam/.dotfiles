@@ -35,38 +35,36 @@ ShellRoot {
         }
     }
 
-	// Background dimmer
-	Variants {
-		model: Quickshell.screens
+    // Background dimmer
+    Variants {
+        model: Quickshell.screens
 
-		PanelWindow {
-			required property var modelData
-			screen: modelData
+        PanelWindow {
+            required property var modelData
+            screen: modelData
 
-			anchors {
-				top: true
-				bottom: true
-				left: true
-				right: true
-			}
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
 
-			// Make the window surface transparent.
-			color: "transparent"
-			surfaceFormat.opaque: false
+            color: "transparent"
+            surfaceFormat.opaque: false
 
-			// Only show the window while the launcher is active.
-			visible: Theme.LauncherState.overlayActive
+            visible: Theme.LauncherState.overlayActive
 
-			exclusionMode: ExclusionMode.Ignore
-			WlrLayershell.layer: WlrLayer.Top
-			WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-			Rectangle {
-				anchors.fill: parent
-				color: Qt.rgba(0, 0, 0, 0.45)
-			}
-		}
-	}
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0, 0, 0, 0.45)
+            }
+        }
+    }
 
     // Workspaces
     Variants {
@@ -104,63 +102,63 @@ ShellRoot {
         }
     }
 
-	// Center Capsule / Launcher
-	Variants {
-		model: Quickshell.screens
+    // Center Capsule / Launcher
+    Variants {
+        model: Quickshell.screens
 
-		PanelWindow {
-			required property var modelData
+        PanelWindow {
+            required property var modelData
 
-			screen: modelData
+            screen: modelData
 
-			anchors {
-				top: true
-			}
+            anchors {
+                top: true
+            }
 
-			margins {
-				top: 12
-			}
+            margins {
+                top: 12
+            }
 
-			implicitWidth: center.implicitWidth
-			implicitHeight: center.implicitHeight
+            implicitWidth: center.implicitWidth
+            implicitHeight: center.implicitHeight
 
-			color: "transparent"
+            color: "transparent"
 
-			exclusionMode: ExclusionMode.Ignore
+            exclusionMode: ExclusionMode.Ignore
 
-			WlrLayershell.keyboardFocus: center.launcherOpen
-				? WlrKeyboardFocus.Exclusive
-				: WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: center.launcherOpen
+                ? WlrKeyboardFocus.Exclusive
+                : WlrKeyboardFocus.None
 
-			Center {
-				id: center
-			}
+            Center {
+                id: center
+            }
 
-			WlrLayershell.layer: WlrLayer.Overlay
-		}
-	}
+            WlrLayershell.layer: WlrLayer.Overlay
+        }
+    }
 
     // Volume OSD
     Variants {
         model: Quickshell.screens
 
-		PanelWindow {
-			visible: true
+        PanelWindow {
+            visible: true
 
-			anchors {
-				top: true
-				left: true
-			}
+            anchors {
+                top: true
+                left: true
+            }
 
-			implicitWidth: 1
-			implicitHeight: 1
+            implicitWidth: 1
+            implicitHeight: 1
 
-			exclusionMode: ExclusionMode.Ignore
+            exclusionMode: ExclusionMode.Ignore
 
-			VolumeOSD {
-				anchors.fill: parent
-			}
-		}
+            VolumeOSD {
+                anchors.fill: parent
+            }
+        }
     }
 
     // Persistent Audio Status
@@ -171,6 +169,8 @@ ShellRoot {
             required property var modelData
 
             screen: modelData
+
+            property bool audioElevated: false
 
             anchors {
                 top: true
@@ -191,11 +191,30 @@ ShellRoot {
 
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
+            WlrLayershell.layer: audioElevated
+                ? WlrLayer.Overlay
+                : WlrLayer.Bottom
+
             AudioStatus {
                 id: audioStatus
             }
 
-			WlrLayershell.layer: WlrLayer.Bottom
+            Connections {
+                target: audioStatus
+
+                function onInteraction() {
+                    audioElevated = true
+                    elevationTimer.restart()
+                }
+            }
+
+            Timer {
+                id: elevationTimer
+
+                interval: 1500
+
+                onTriggered: audioElevated = false
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Services.UPower
 import "../../theme" as Theme
@@ -8,6 +9,8 @@ import "../launcher"
 
 Item {
     id: root
+
+	visible: !(Hyprland.activeToplevel?.wayland?.fullscreen ?? false)
 
     property bool launcherOpen: false
     property string searchText: ""

@@ -6,6 +6,8 @@ import "../../theme" as Theme
 Item {
     id: root
 
+    signal interaction()
+
     implicitWidth: statusRow.implicitWidth + 20
     implicitHeight: 28
 
@@ -87,10 +89,12 @@ Item {
         target: "audioStatus"
 
         function refresh(): void {
+            root.interaction()
             root.refresh()
         }
 
         function showVolume(): void {
+            root.interaction()
             root.showVolume()
         }
     }
@@ -123,7 +127,7 @@ Item {
 
             spacing: 8
 
-			Text {
+            Text {
                 text: root.micMuted ? "󰍭" : "󰍬"
 
                 color: root.micMuted
@@ -157,58 +161,58 @@ Item {
                 }
             }
 
-			Item {
-				id: volumeDisplay
+            Item {
+                id: volumeDisplay
 
-				width: root.volumeDisplayActive ? 140 : 0
-				height: 22
-				clip: true
+                width: root.volumeDisplayActive ? 140 : 0
+                height: 22
+                clip: true
 
-				Behavior on width {
-					NumberAnimation {
-						duration: 15
-						easing.type: Easing.Linear
-					}
-				}
+                Behavior on width {
+                    NumberAnimation {
+                        duration: 15
+                        easing.type: Easing.Linear
+                    }
+                }
 
-				Row {
-					anchors.centerIn: parent
-					spacing: 6
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 6
 
-					Rectangle {
-						width: 100
-						height: 8
-						radius: Theme.Theme.capsuleRadius
-						color: Theme.Theme.surfaceAlt
+                    Rectangle {
+                        width: 100
+                        height: 8
+                        radius: Theme.Theme.capsuleRadius
+                        color: Theme.Theme.surfaceAlt
 
-						anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenter: parent.verticalCenter
 
-						Rectangle {
-							width: parent.width * (
-								root.volumeMuted ? 0 : root.volumeLevel
-							)
+                        Rectangle {
+                            width: parent.width * (
+                                root.volumeMuted ? 0 : root.volumeLevel
+                            )
 
-							height: parent.height
-							radius: parent.radius
-							color: Theme.Theme.accent
-						}
-					}
+                            height: parent.height
+                            radius: parent.radius
+                            color: Theme.Theme.accent
+                        }
+                    }
 
-					Text {
-						text: root.volumeMuted
-							? "0%"
-							: `${Math.round(root.volumeLevel * 100)}%`
+                    Text {
+                        text: root.volumeMuted
+                            ? "0%"
+                            : `${Math.round(root.volumeLevel * 100)}%`
 
-						color: root.volumeMuted
-							? Theme.Theme.error
-							: Theme.Theme.textPrimary
+                        color: root.volumeMuted
+                            ? Theme.Theme.error
+                            : Theme.Theme.textPrimary
 
-						font.family: Theme.Theme.fontFamily
-						font.pixelSize: Theme.Theme.fontSizeSmall
-						font.weight: Font.DemiBold
-					}
-				}
-			}
+                        font.family: Theme.Theme.fontFamily
+                        font.pixelSize: Theme.Theme.fontSizeSmall
+                        font.weight: Font.DemiBold
+                    }
+                }
+            }
         }
     }
 }

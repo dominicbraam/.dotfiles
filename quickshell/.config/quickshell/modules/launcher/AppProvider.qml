@@ -32,10 +32,19 @@ Item {
             )
     }
 
-    function launch(app) {
-        if (app)
-            app.execute()
-    }
+	function launch(app) {
+		if (!app)
+			return
+
+		if (app.runInTerminal) {
+			Quickshell.execDetached({
+				command: ["kitty", "--", ...app.command],
+				workingDirectory: app.workingDirectory
+			})
+		} else {
+			app.execute()
+		}
+	}
 
     Connections {
         target: DesktopEntries

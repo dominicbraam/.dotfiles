@@ -103,7 +103,7 @@ hl.config({
 		-- Please see https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
 		allow_tearing = false,
 
-		layout = "dwindle",
+		layout = "scrolling", -- used_options = "dwindle", "scrolling"
 	},
 
 	decoration = {
@@ -301,7 +301,10 @@ hl.config({
 -- See https://wiki.hypr.land/configuring/layouts/scrolling-layout/ for more
 hl.config({
 	scrolling = {
+		column_width = 0.8,
+		direction = "right",
 		fullscreen_on_one_column = true,
+		explicit_column_widths = "0.333, 0.5, 0.8, 1.0"
 	},
 })
 
@@ -420,6 +423,15 @@ for i = 1, 10 do
 		hl.dsp.window.move({ workspace = i })
 	)
 end
+
+-- Added to handle window movements in scrolling
+-- Move / reorder columns
+hl.bind(mainMod .. " + SHIFT + H", hl.dsp.layout("swapcol l"))
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.layout("swapcol r"))
+
+-- Resize columns
+hl.bind(mainMod .. " + MINUS", hl.dsp.layout("colresize -conf"))
+hl.bind(mainMod .. " + EQUAL", hl.dsp.layout("colresize +conf"))
 
 -----------------------------------------
 -- Example special workspace (scratchpad)

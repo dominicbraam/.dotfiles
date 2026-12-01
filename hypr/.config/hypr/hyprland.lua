@@ -354,9 +354,14 @@ hl.config({
 })
 
 hl.gesture({
-	fingers = 3,
+	fingers = 4,
 	direction = "horizontal",
 	action = "workspace",
+})
+hl.gesture({
+	fingers = 3,
+	direction = "horizontal",
+	action = "scroll_move",
 })
 
 -- Example per-device config

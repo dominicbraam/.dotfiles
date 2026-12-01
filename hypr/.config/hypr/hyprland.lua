@@ -304,7 +304,9 @@ hl.config({
 		column_width = 0.8,
 		direction = "right",
 		fullscreen_on_one_column = true,
-		explicit_column_widths = "0.333, 0.5, 0.8, 1.0"
+		explicit_column_widths = "0.333, 0.5, 0.8, 1.0",
+		focus_fit_method = 0,
+		follow_focus = true,
 	},
 })
 

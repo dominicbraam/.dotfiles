@@ -435,6 +435,10 @@ hl.bind(mainMod .. " + SHIFT + L", hl.dsp.layout("swapcol r"))
 hl.bind(mainMod .. " + MINUS", hl.dsp.layout("colresize -conf"))
 hl.bind(mainMod .. " + EQUAL", hl.dsp.layout("colresize +conf"))
 
+-- Move to prev/next column
+hl.bind(mainMod .. " + bracketleft", hl.dsp.layout("consume_or_expel prev"))
+hl.bind(mainMod .. " + bracketright", hl.dsp.layout("consume_or_expel next"))
+
 -----------------------------------------
 -- Example special workspace (scratchpad)
 -- hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))

@@ -10,7 +10,7 @@ local options = {
 		lua = { "stylua" },
 		markdown = { "prettier" },
 		php = { "pretty-php" },
-		python = { "black" },
+		python = { "black", "docformatter" },
 		r = { "prettier" },
 		rust = { "rustfmt" },
 		sh = { "shfmt" },
@@ -24,6 +24,17 @@ local options = {
 	formatters = {
 		black = {
 			prepend_args = { "--line-length", "79" },
+		},
+		docformatter = {
+			command = "docformatter",
+			args = {
+				"--wrap-summaries",
+				"79",
+				"--wrap-descriptions",
+				"79",
+				"-",
+			},
+			stdin = true,
 		},
 		prettier = {
 			prepend_args = {

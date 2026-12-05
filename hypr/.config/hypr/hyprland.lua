@@ -305,7 +305,7 @@ hl.config({
 		direction = "right",
 		fullscreen_on_one_column = true,
 		explicit_column_widths = "0.333, 0.5, 0.8, 1.0",
-		focus_fit_method = 0,
+		focus_fit_method = 1, -- 0: center focused window, 1: default
 		follow_focus = true,
 	},
 })

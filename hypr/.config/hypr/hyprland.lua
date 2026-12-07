@@ -536,6 +536,29 @@ hl.bind(
 	hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),
 	{ locked = true, repeating = true }
 )
+hl.bind(
+	"XF86AudioPlay",
+	hl.dsp.exec_cmd("mpc toggle")
+)
+hl.bind(
+	"XF86AudioNext",
+	hl.dsp.exec_cmd("mpc next")
+)
+hl.bind(
+	"XF86AudioPrev",
+	hl.dsp.exec_cmd("mpc prev")
+)
+hl.bind(
+	"XF86KbdBrightnessUp",
+	-- TODO: find a way to handle backlight device dynamically
+	hl.dsp.exec_cmd("brightnessctl set --device 'spi::kbd_backlight' +20%"),
+	{ locked = true, repeating = true }
+)
+hl.bind(
+	"XF86KbdBrightnessDown",
+	hl.dsp.exec_cmd("brightnessctl set --device 'spi::kbd_backlight' 20%-"),
+	{ locked = true, repeating = true }
+)
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })

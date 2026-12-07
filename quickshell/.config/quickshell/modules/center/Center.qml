@@ -38,6 +38,14 @@ Item {
             }))
         }
 
+		if (launcherMode === "emoji") {
+			return emojiProvider.filteredEmojis.map(item => ({
+				name: item.emoji + "  " + item.name,
+				emoji: item,
+				mode: "emoji"
+			}))
+		}
+
         return appProvider.filteredApps.map(app => ({
             name: app.name,
             icon: app.icon,
@@ -65,6 +73,8 @@ Item {
                 searchText,
                 tmuxRootPath
             )
+		} else if (launcherMode === "emoji") {
+			emojiProvider.filter(searchText)
         } else {
             appProvider.filter(searchText)
         }
@@ -124,6 +134,8 @@ Item {
             sshProvider.connectToHost(selected.host)
         } else if (selected.mode === "apps") {
             appProvider.launch(selected.entry)
+		} else if (selected.mode === "emoji") {
+			emojiProvider.selectEmoji(selected.emoji)
         } else {
             tmuxProvider.execute(selected.item)
         }
@@ -140,6 +152,10 @@ Item {
     TmuxProvider {
         id: tmuxProvider
     }
+
+	EmojiProvider {
+		id: emojiProvider
+	}
 
     IpcHandler {
         target: "center"
@@ -169,6 +185,10 @@ Item {
         function toggleTmuxAttach(): void {
             root.toggleMode("ta")
         }
+
+		function toggleEmoji(): void {
+			root.toggleMode("emoji")
+		}
     }
 
     Rectangle {
@@ -272,6 +292,8 @@ Item {
                             return "󰘳"
                         if (root.launcherMode === "ta")
                             return "󰘳"
+						if (root.launcherMode === "emoji")
+							return "󰞅"
 
                         return root.launcherEmoji
                     }
@@ -351,6 +373,8 @@ Item {
                                 return "New nested tmux session..."
                             if (root.launcherMode === "ta")
                                 return "Attach tmux session..."
+							if (root.launcherMode === "emoji")
+								return "Search emojis..."
 
                             return "Search applications..."
                         }

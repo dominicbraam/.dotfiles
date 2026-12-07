@@ -1,12 +1,11 @@
-import QtQuick
-import Quickshell
-import Quickshell.Wayland
-
-import "./modules/workspaces"
 import "./modules/center"
 import "./modules/osd"
 import "./modules/status"
+import "./modules/workspaces"
 import "./theme" as Theme
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
 
 ShellRoot {
     // Reservation
@@ -17,6 +16,11 @@ ShellRoot {
             required property var modelData
 
             screen: modelData
+            implicitHeight: 40
+            color: "transparent"
+            exclusiveZone: implicitHeight
+            exclusionMode: ExclusionMode.Normal
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
             anchors {
                 top: true
@@ -24,15 +28,8 @@ ShellRoot {
                 right: true
             }
 
-            implicitHeight: 40
-
-            color: "transparent"
-
-            exclusiveZone: implicitHeight
-            exclusionMode: ExclusionMode.Normal
-
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         }
+
     }
 
     // Background dimmer
@@ -41,7 +38,14 @@ ShellRoot {
 
         PanelWindow {
             required property var modelData
+
             screen: modelData
+            color: "transparent"
+            surfaceFormat.opaque: false
+            visible: Theme.LauncherState.overlayActive
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
             anchors {
                 top: true
@@ -50,20 +54,13 @@ ShellRoot {
                 right: true
             }
 
-            color: "transparent"
-            surfaceFormat.opaque: false
-
-            visible: Theme.LauncherState.overlayActive
-
-            exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.layer: WlrLayer.Top
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
             Rectangle {
                 anchors.fill: parent
                 color: Qt.rgba(0, 0, 0, 0.45)
             }
+
         }
+
     }
 
     // Workspaces
@@ -74,6 +71,11 @@ ShellRoot {
             required property var modelData
 
             screen: modelData
+            implicitWidth: workspaces.implicitWidth
+            implicitHeight: workspaces.implicitHeight
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
             anchors {
                 top: true
@@ -85,21 +87,14 @@ ShellRoot {
                 left: 12
             }
 
-            implicitWidth: workspaces.implicitWidth
-            implicitHeight: workspaces.implicitHeight
-
-            color: "transparent"
-
-            exclusionMode: ExclusionMode.Ignore
-
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
             Workspaces {
                 id: workspaces
 
                 screen: modelData
             }
+
         }
+
     }
 
     // Center Capsule / Launcher
@@ -110,6 +105,12 @@ ShellRoot {
             required property var modelData
 
             screen: modelData
+            implicitWidth: center.implicitWidth
+            implicitHeight: center.implicitHeight
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.keyboardFocus: center.launcherOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            WlrLayershell.layer: WlrLayer.Overlay
 
             anchors {
                 top: true
@@ -119,23 +120,12 @@ ShellRoot {
                 top: 12
             }
 
-            implicitWidth: center.implicitWidth
-            implicitHeight: center.implicitHeight
-
-            color: "transparent"
-
-            exclusionMode: ExclusionMode.Ignore
-
-            WlrLayershell.keyboardFocus: center.launcherOpen
-                ? WlrKeyboardFocus.Exclusive
-                : WlrKeyboardFocus.None
-
             Center {
                 id: center
             }
 
-            WlrLayershell.layer: WlrLayer.Overlay
         }
+
     }
 
     // Volume OSD
@@ -144,21 +134,21 @@ ShellRoot {
 
         PanelWindow {
             visible: true
+            implicitWidth: 1
+            implicitHeight: 1
+            exclusionMode: ExclusionMode.Ignore
 
             anchors {
                 top: true
                 left: true
             }
 
-            implicitWidth: 1
-            implicitHeight: 1
-
-            exclusionMode: ExclusionMode.Ignore
-
             VolumeOSD {
                 anchors.fill: parent
             }
+
         }
+
     }
 
     // Persistent Audio Status
@@ -167,10 +157,15 @@ ShellRoot {
 
         PanelWindow {
             required property var modelData
+            property bool audioElevated: false
 
             screen: modelData
-
-            property bool audioElevated: false
+            implicitWidth: audioStatus.implicitWidth
+            implicitHeight: audioStatus.implicitHeight
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            WlrLayershell.layer: audioElevated ? WlrLayer.Overlay : WlrLayer.Bottom
 
             anchors {
                 top: true
@@ -182,39 +177,28 @@ ShellRoot {
                 left: (modelData.width / 2) + 100
             }
 
-            implicitWidth: audioStatus.implicitWidth
-            implicitHeight: audioStatus.implicitHeight
-
-            color: "transparent"
-
-            exclusionMode: ExclusionMode.Ignore
-
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
-            WlrLayershell.layer: audioElevated
-                ? WlrLayer.Overlay
-                : WlrLayer.Bottom
-
             AudioStatus {
                 id: audioStatus
             }
 
             Connections {
-                target: audioStatus
-
                 function onInteraction() {
-                    audioElevated = true
-                    elevationTimer.restart()
+                    audioElevated = true;
+                    elevationTimer.restart();
                 }
+
+                target: audioStatus
             }
 
             Timer {
                 id: elevationTimer
 
                 interval: 1500
-
                 onTriggered: audioElevated = false
             }
+
         }
+
     }
+
 }

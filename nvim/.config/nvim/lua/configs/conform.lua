@@ -11,6 +11,7 @@ local options = {
 		markdown = { "prettier" },
 		php = { "pretty-php" },
 		python = { "black", "docformatter" },
+		qml = { "qmlformat" },
 		r = { "prettier" },
 		rust = { "rustfmt" },
 		sh = { "shfmt" },
@@ -24,6 +25,11 @@ local options = {
 	formatters = {
 		black = {
 			prepend_args = { "--line-length", "79" },
+		},
+		clang_format = {
+			prepend_args = {
+				"--style={BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Never, ColumnLimit: 79}",
+			},
 		},
 		docformatter = {
 			command = "docformatter",
@@ -56,10 +62,8 @@ local options = {
 				"79",
 			},
 		},
-		clang_format = {
-			prepend_args = {
-				"--style={BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Never, ColumnLimit: 79}",
-			},
+		qmlformat = {
+			command = "qmlformat",
 		},
 	},
 

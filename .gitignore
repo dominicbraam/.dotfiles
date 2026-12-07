@@ -13,4 +13,5 @@ polybar/.config/polybar/device_vars
 custom_config/*
 nvim/.config/nvim/lazy-lock.json
 
-!git-conf/.config/git
+git-conf/.config/git
+!git-conf/.config/git/hooks

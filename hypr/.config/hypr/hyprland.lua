@@ -486,6 +486,10 @@ hl.bind(
 )
 hl.bind("ALT + T", hl.dsp.exec_cmd("qs ipc call center toggleTmuxAttach"))
 hl.bind(
+	mainMod .. " + CTRL + SPACE",
+	hl.dsp.exec_cmd("qs ipc call center toggleEmoji")
+)
+hl.bind(
 	mainMod .. "+ A",
 	hl.dsp.exec_cmd("$HOME/.dotfiles/scripts/audio/sink.bash set_default")
 )
